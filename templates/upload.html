@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Document — GovDoc AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-4">
+                <h2 class="fw-bold text-gradient">Upload Government Document</h2>
+                <p class="text-secondary">AI-assisted forensic authenticity evaluation, ELA compression analysis, and OCR verification</p>
+            </div>
+
+            <div class="glass-card p-4 p-md-5 rounded-4 border border-secondary shadow-lg">
+                <form id="uploadForm" method="POST" action="{{ url_for('document.upload_view') }}" enctype="multipart/form-data">
+                    
+                    <!-- Document Type Selector -->
+                    <div class="mb-4">
+                        <label class="form-label text-secondary small fw-semibold">SELECT DOCUMENT TYPE</label>
+                        <div class="row g-2">
+                            <div class="col-4">
+                                <input type="radio" class="btn-check" name="document_type" id="type_auto" value="AUTO" checked>
+                                <label class="btn btn-outline-secondary w-100 py-2 d-flex flex-column align-items-center" for="type_auto">
+                                    <i class="bi bi-magic fs-4 mb-1 text-primary"></i>
+                                    <span class="small fw-semibold">Auto Detect</span>
+                                </label>
+                            </div>
+                            <div class="col-4">
+                                <input type="radio" class="btn-check" name="document_type" id="type_pan" value="PAN">
+                                <label class="btn btn-outline-secondary w-100 py-2 d-flex flex-column align-items-center" for="type_pan">
+                                    <i class="bi bi-credit-card-2-front fs-4 mb-1 text-info"></i>
+                                    <span class="small fw-semibold">PAN Card</span>
+                                </label>
+                            </div>
+                            <div class="col-4">
+                                <input type="radio" class="btn-check" name="document_type" id="type_aadhaar" value="AADHAAR">
+                                <label class="btn btn-outline-secondary w-100 py-2 d-flex flex-column align-items-center" for="type_aadhaar">
+                                    <i class="bi bi-person-vcard fs-4 mb-1 text-warning"></i>
+                                    <span class="small fw-semibold">Aadhaar Card</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Drag & Drop Zone -->
+                    <div class="upload-dropzone p-5 text-center rounded-4 border border-2 border-dashed border-secondary mb-4 position-relative" id="dropZone">
+                        <input type="file" id="fileInput" name="document_file" class="file-input-hidden" accept=".jpg,.jpeg,.png,.pdf" required>
+                        
+                        <div id="dropZonePrompt">
+                            <i class="bi bi-cloud-arrow-up display-3 text-primary mb-3 d-block"></i>
+                            <h5 class="fw-bold mb-1">Drag & Drop your document here</h5>
+                            <p class="text-secondary small mb-3">Supports JPG, JPEG, PNG, and PDF files up to 16 MB</p>
+                            <button type="button" class="btn btn-outline-primary btn-sm px-4" onclick="document.getElementById('fileInput').click()">
+                                <i class="bi bi-folder2-open me-1"></i> Browse Files
+                            </button>
+                        </div>
+
+                        <!-- File Selected Preview Box -->
+                        <div id="filePreviewContainer" class="d-none text-center">
+                            <div class="preview-thumbnail-wrapper mx-auto mb-3 position-relative" style="max-width: 320px;">
+                                <img id="previewImage" src="" alt="Document Preview" class="img-fluid rounded-3 border border-secondary shadow-sm">
+                                <div id="pdfIconPreview" class="d-none p-4 bg-dark rounded-3 border border-secondary">
+                                    <i class="bi bi-file-earmark-pdf display-1 text-danger"></i>
+                                    <div class="mt-2 text-light small fw-bold">PDF Document Ready</div>
+                                </div>
+                            </div>
+                            <div class="badge bg-dark border border-secondary text-light px-3 py-2 mb-2" id="fileInfoBadge">
+                                filename.jpg (0 KB)
+                            </div>
+                            <div>
+                                <button type="button" class="btn btn-sm btn-link text-danger text-decoration-none" id="btnRemoveFile">
+                                    <i class="bi bi-trash3 me-1"></i> Change File
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Processing Progress Container (Hidden until submission) -->
+                    <div id="scanProgressBox" class="d-none mb-4">
+                        <div class="d-flex justify-content-between small text-secondary mb-1">
+                            <span id="scanStatusText"><i class="bi bi-cpu animate-spin me-1"></i> Initializing multi-tier analysis...</span>
+                            <span id="scanPercent">25%</span>
+                        </div>
+                        <div class="progress bg-dark border border-secondary" style="height: 10px;">
+                            <div id="scanProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar" style="width: 25%"></div>
+                        </div>
+                        <div class="text-secondary small text-center mt-2">
+                            Running ELA forensics &bull; Checking Verhoeff Checksum &bull; Inquiring ML Classifier
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="btnSubmitVerify" class="btn btn-primary btn-lg w-100 py-3 fw-bold shadow-sm">
+                        <i class="bi bi-shield-check me-2"></i> Start Forensic Verification
+                    </button>
+                </form>
+
+                <!-- Academic Viva / Demo Samples Quick-Test Section -->
+                <div class="mt-4 pt-3 border-top border-secondary">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="text-secondary small fw-semibold"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>ACADEMIC DEMO TEST SUITE:</span>
+                        <span class="badge bg-secondary-subtle text-secondary small">Click to test with synthetic dataset</span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ url_for('verification.process_verification_view', filename='auth_pan_001.jpg', doc_type='PAN') }}" class="btn btn-outline-success btn-sm">
+                            <i class="bi bi-check2-circle me-1"></i> Sample Authentic PAN
+                        </a>
+                        <a href="{{ url_for('verification.process_verification_view', filename='auth_aadhaar_002.jpg', doc_type='AADHAAR') }}" class="btn btn-outline-success btn-sm">
+                            <i class="bi bi-check2-circle me-1"></i> Sample Authentic Aadhaar
+                        </a>
+                        <a href="{{ url_for('verification.process_verification_view', filename='tampered_pan_text_replacement_001.jpg', doc_type='PAN') }}" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-exclamation-triangle me-1"></i> Sample Tampered Text
+                        </a>
+                        <a href="{{ url_for('verification.process_verification_view', filename='tampered_aadhaar_copy_move_002.jpg', doc_type='AADHAAR') }}" class="btn btn-outline-warning btn-sm">
+                            <i class="bi bi-copy me-1"></i> Sample Copy-Move Forgery
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

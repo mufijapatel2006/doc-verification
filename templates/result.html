@@ -1,0 +1,333 @@
+{% extends "base.html" %}
+
+{% block title %}Verification Report — #{{ history.id }} — GovDoc AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Action Header & Print Controls -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom border-secondary gap-3">
+        <div>
+            <span class="badge bg-secondary-subtle text-secondary border border-secondary mb-1">RECORD #{{ history.id }}</span>
+            <h2 class="fw-bold text-gradient mb-0">Document Verification Forensic Report</h2>
+        </div>
+        <div class="d-flex gap-2">
+            <button onclick="window.print()" class="btn btn-outline-light btn-sm px-3">
+                <i class="bi bi-printer me-1"></i> Print / Save PDF
+            </button>
+            <a href="{{ url_for('document.upload_view') }}" class="btn btn-primary btn-sm px-3">
+                <i class="bi bi-cloud-arrow-up me-1"></i> Verify Another
+            </a>
+        </div>
+    </div>
+
+    <!-- Executive Summary Card (Structured as in Specification Section 32) -->
+    <div class="glass-card p-4 rounded-4 border border-secondary mb-4 shadow-lg position-relative overflow-hidden">
+        <div class="row align-items-center g-4">
+            <!-- Left: Verdict and Scores -->
+            <div class="col-lg-6 border-end-lg border-secondary pe-lg-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="text-secondary small fw-semibold">DOCUMENT TYPE: <strong>{{ history.document_type }}</strong></span>
+                    <span class="badge bg-dark border border-secondary text-light font-monospace">{{ history.masked_identifier }}</span>
+                </div>
+
+                <!-- Final Result Badge -->
+                <div class="p-3 rounded-3 mb-3 {% if history.status in ['VERIFIED', 'LIKELY_AUTHENTIC'] %}bg-success-subtle border border-success text-success{% elif history.status == 'SUSPICIOUS' %}bg-warning-subtle border border-warning text-warning{% elif history.status == 'POSSIBLY_TAMPERED' %}bg-danger-subtle border border-danger text-danger{% else %}bg-secondary-subtle border border-secondary text-secondary{% endif %}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="small fw-bold">FINAL VERDICT:</div>
+                            <h3 class="fw-bold mb-0">
+                                {% if history.status == 'VERIFIED' %}
+                                    <i class="bi bi-patch-check-fill me-1"></i> VERIFIED
+                                {% elif history.status == 'LIKELY_AUTHENTIC' %}
+                                    <i class="bi bi-shield-check me-1"></i> LIKELY AUTHENTIC
+                                {% elif history.status == 'SUSPICIOUS' %}
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i> SUSPICIOUS
+                                {% elif history.status == 'POSSIBLY_TAMPERED' %}
+                                    <i class="bi bi-shield-x me-1"></i> POSSIBLY TAMPERED
+                                {% else %}
+                                    <i class="bi bi-slash-circle me-1"></i> {{ history.status }}
+                                {% endif %}
+                            </h3>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge {% if result.risk_level == 'LOW' %}bg-success{% elif result.risk_level == 'MODERATE' %}bg-info{% elif result.risk_level == 'HIGH' %}bg-warning text-dark{% else %}bg-danger{% endif %} fs-6 px-3 py-2">
+                                RISK: {{ result.risk_level }} ({{ history.risk_score }}%)
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Meters -->
+                <div class="space-y-3">
+                    <!-- Authenticity Score -->
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between small text-secondary mb-1">
+                            <span><i class="bi bi-shield-check text-success me-1"></i> Authenticity Confidence</span>
+                            <strong class="text-light">{{ history.authenticity_score }}%</strong>
+                        </div>
+                        <div class="progress bg-dark border border-secondary" style="height: 8px;">
+                            <div class="progress-bar bg-success" style="width: {{ history.authenticity_score }}%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Tampering Risk Score -->
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between small text-secondary mb-1">
+                            <span><i class="bi bi-shield-exclamation text-danger me-1"></i> Tampering Forensic Score</span>
+                            <strong class="text-light">{{ history.tampering_score }}%</strong>
+                        </div>
+                        <div class="progress bg-dark border border-secondary" style="height: 8px;">
+                            <div class="progress-bar bg-danger" style="width: {{ history.tampering_score }}%"></div>
+                        </div>
+                    </div>
+
+                    <!-- OCR Confidence -->
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between small text-secondary mb-1">
+                            <span><i class="bi bi-fonts text-info me-1"></i> OCR Reading Confidence</span>
+                            <strong class="text-light">{{ history.ocr_confidence or 0 }}%</strong>
+                        </div>
+                        <div class="progress bg-dark border border-secondary" style="height: 8px;">
+                            <div class="progress-bar bg-info" style="width: {{ history.ocr_confidence or 0 }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Sub-System Verification Signals Checklist -->
+            <div class="col-lg-6 ps-lg-4">
+                <h6 class="fw-bold text-light mb-3"><i class="bi bi-check2-all text-primary me-2"></i>Multi-Level Signal Checklist</h6>
+                
+                <div class="row g-2 small">
+                    <div class="col-6">
+                        <div class="p-2 rounded bg-dark border border-secondary d-flex align-items-center gap-2">
+                            <i class="bi {% if signals.parsed.is_format_valid %}bi-check-circle-fill text-success{% else %}bi-x-circle-fill text-danger{% endif %} fs-5"></i>
+                            <div>
+                                <div class="text-secondary fs-8">Identifier Format</div>
+                                <div class="fw-bold">{% if signals.parsed.is_format_valid %}Valid Format{% else %}Invalid Structure{% endif %}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="p-2 rounded bg-dark border border-secondary d-flex align-items-center gap-2">
+                            <i class="bi {% if signals.parsed.verhoeff_checksum_valid or signals.parsed.entity_code %}bi-check-circle-fill text-success{% else %}bi-dash-circle text-secondary{% endif %} fs-5"></i>
+                            <div>
+                                <div class="text-secondary fs-8">Mathematical Check</div>
+                                <div class="fw-bold">
+                                    {% if signals.parsed.verhoeff_checksum_valid is not none %}
+                                        Verhoeff: {{ 'Valid' if signals.parsed.verhoeff_checksum_valid else 'Failed' }}
+                                    {% else %}
+                                        Entity: {{ signals.parsed.entity_code or 'Checked' }}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="p-2 rounded bg-dark border border-secondary d-flex align-items-center gap-2">
+                            <i class="bi {% if signals.ela.ela_score < 45.0 %}bi-check-circle-fill text-success{% else %}bi-exclamation-triangle-fill text-warning{% endif %} fs-5"></i>
+                            <div>
+                                <div class="text-secondary fs-8">Pixel & ELA Analysis</div>
+                                <div class="fw-bold">ELA Score: {{ signals.ela.ela_score }}%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="p-2 rounded bg-dark border border-secondary d-flex align-items-center gap-2">
+                            <i class="bi {% if not signals.copy_move.is_copy_move_detected %}bi-check-circle-fill text-success{% else %}bi-x-circle-fill text-danger{% endif %} fs-5"></i>
+                            <div>
+                                <div class="text-secondary fs-8">Copy-Move Forgery</div>
+                                <div class="fw-bold">{% if signals.copy_move.is_copy_move_detected %}Clone Detected{% else %}None Detected{% endif %}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="p-2 rounded bg-dark border border-secondary d-flex align-items-center gap-2">
+                            <i class="bi {% if signals.layout.is_standard_id_ratio %}bi-check-circle-fill text-success{% else %}bi-info-circle text-info{% endif %} fs-5"></i>
+                            <div>
+                                <div class="text-secondary fs-8">Layout & Geometry</div>
+                                <div class="fw-bold">Ratio: {{ signals.layout.aspect_ratio }} (ID-1)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="p-2 rounded bg-dark border border-secondary d-flex align-items-center gap-2">
+                            <i class="bi {% if signals.qr.consistency == 'DATA_MISMATCH' %}bi-x-circle-fill text-danger{% elif signals.qr.qr_detected %}bi-check-circle-fill text-success{% else %}bi-dash-circle text-secondary{% endif %} fs-5"></i>
+                            <div>
+                                <div class="text-secondary fs-8">QR Analysis</div>
+                                <div class="fw-bold">{{ signals.qr.status_label }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="p-2 rounded bg-dark border border-secondary d-flex align-items-center gap-2">
+                            <i class="bi {% if signals.identity_registry.is_matched %}bi-check-circle-fill text-success{% else %}bi-question-circle text-secondary{% endif %} fs-5"></i>
+                            <div>
+                                <div class="text-secondary fs-8">Registry Cross-Match</div>
+                                <div class="fw-bold">{{ signals.identity_registry.status }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="p-2 rounded bg-dark border border-secondary d-flex align-items-center gap-2">
+                            <i class="bi {% if signals.ml.prediction == 'AUTHENTIC' %}bi-check-circle-fill text-success{% else %}bi-shield-x text-danger{% endif %} fs-5"></i>
+                            <div>
+                                <div class="text-secondary fs-8">ML Classifier</div>
+                                <div class="fw-bold">{{ signals.ml.prediction }} ({{ signals.ml.authenticity_score }}%)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if result.is_duplicate %}
+                    <div class="alert alert-warning py-2 px-3 small mt-3 mb-0 d-flex align-items-center gap-2">
+                        <i class="bi bi-copy fs-5"></i>
+                        <div><strong>Duplicate Submission:</strong> Document identifier was previously verified {{ result.duplicate_count }} time(s).</div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Forensic Computer Vision Artifacts (4-Panel Grid) -->
+    <div class="glass-card p-4 rounded-4 border border-secondary mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-camera text-primary me-2"></i>Forensic Image Analysis Quad-View</h5>
+        <p class="text-secondary small mb-3">Side-by-side visual analysis comparing raw document, CLAHE enhancement, ELA compression differences, and edge boundaries.</p>
+
+        {% if history.report_image_path %}
+            <div class="text-center">
+                <img src="{{ url_for('document.serve_report_image', filename=history.report_image_path) }}" 
+                     alt="Forensic Analysis Quad-View" 
+                     class="img-fluid rounded-3 border border-secondary shadow">
+            </div>
+        {% else %}
+            <div class="row g-3 text-center">
+                <div class="col-md-6">
+                    <div class="p-2 bg-dark rounded border border-secondary">
+                        <span class="small text-secondary d-block mb-1">Original Upload</span>
+                        <img src="{{ url_for('document.serve_upload', filename=history.stored_filename) }}" class="img-fluid rounded" style="max-height: 250px;">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-2 bg-dark rounded border border-secondary">
+                        <span class="small text-secondary d-block mb-1">ELA Heatmap</span>
+                        <img src="{{ url_for('document.serve_report_image', filename=signals.ela.heatmap_filename) }}" class="img-fluid rounded" style="max-height: 250px;">
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Detailed Analysis Grid -->
+    <div class="row g-4 mb-4">
+        <!-- OCR Extracted Information -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 rounded-4 border border-secondary h-100">
+                <h5 class="fw-bold mb-3"><i class="bi bi-fonts text-info me-2"></i>OCR Text & Demographic Parsing</h5>
+                
+                <table class="table table-dark table-sm mb-3">
+                    <tbody>
+                        <tr>
+                            <td class="text-secondary" style="width: 35%;">Extracted Identifier:</td>
+                            <td><strong class="font-monospace text-primary">{{ signals.parsed.masked_identifier }}</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="text-secondary">Full Name:</td>
+                            <td><strong>{{ signals.parsed.name }}</strong></td>
+                        </tr>
+                        {% if history.document_type == 'PAN' %}
+                        <tr>
+                            <td class="text-secondary">Father's Name:</td>
+                            <td>{{ signals.parsed.father_name }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-secondary">Entity Category:</td>
+                            <td>{{ signals.parsed.entity_type }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr>
+                            <td class="text-secondary">Date of Birth (DOB):</td>
+                            <td>{{ signals.parsed.dob }}</td>
+                        </tr>
+                        {% if history.document_type == 'AADHAAR' %}
+                        <tr>
+                            <td class="text-secondary">Gender:</td>
+                            <td>{{ signals.parsed.gender }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-secondary">Pincode:</td>
+                            <td>{{ signals.parsed.pincode }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr>
+                            <td class="text-secondary">OCR Engine:</td>
+                            <td><span class="badge bg-secondary">{{ signals.ocr.engine }}</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="p-2 rounded bg-dark border border-secondary small">
+                    <span class="text-secondary d-block fw-semibold mb-1">RAW OCR TRANSCRIPTION:</span>
+                    <div class="font-monospace text-secondary" style="max-height: 90px; overflow-y: auto; font-size: 11px;">
+                        {{ signals.ocr.raw_text or 'No raw text extracted.' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Explainable AI (XAI) Panel -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 rounded-4 border border-secondary h-100">
+                <h5 class="fw-bold mb-3"><i class="bi bi-lightbulb-fill text-warning me-2"></i>Explainable AI (XAI) Breakdown</h5>
+                
+                <!-- Why Authentic Factors -->
+                <div class="mb-3">
+                    <span class="text-success small fw-bold d-block mb-2">
+                        <i class="bi bi-shield-check me-1"></i> POSITIVE AUTHENTICITY INDICATORS:
+                    </span>
+                    <ul class="list-unstyled mb-0">
+                        {% for item in explainability.why_authentic %}
+                            <li class="d-flex align-items-start gap-2 mb-2 small text-light">
+                                <i class="bi bi-check2-circle text-success mt-1"></i>
+                                <span>{{ item }}</span>
+                            </li>
+                        {% else %}
+                            <li class="small text-secondary">No strong positive indicators isolated.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Potential Concerns -->
+                <div>
+                    <span class="text-warning small fw-bold d-block mb-2">
+                        <i class="bi bi-exclamation-triangle me-1"></i> FORENSIC FLAGS & POTENTIAL CONCERNS:
+                    </span>
+                    <ul class="list-unstyled mb-0">
+                        {% for item in explainability.potential_concerns %}
+                            <li class="d-flex align-items-start gap-2 mb-2 small text-warning">
+                                <i class="bi bi-exclamation-circle text-warning mt-1"></i>
+                                <span>{{ item }}</span>
+                            </li>
+                        {% else %}
+                            <li class="small text-success"><i class="bi bi-check2 text-success me-1"></i> No critical anomalies or tampering artifacts detected.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Official Legal / Academic Disclaimer Card -->
+    <div class="glass-card p-3 rounded-3 border border-secondary text-center small text-secondary">
+        <i class="bi bi-shield-exclamation text-warning me-1"></i>
+        <strong>SYSTEM DISCLAIMER:</strong> {{ result.disclaimer }}
+    </div>
+</div>
+{% endblock %}

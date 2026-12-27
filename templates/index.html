@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}GovDoc AI — AI-Based Government Document Verification System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Hero Section -->
+    <div class="row align-items-center mb-5 pb-4 border-bottom border-secondary">
+        <div class="col-lg-7">
+            <div class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 mb-3">
+                <i class="bi bi-shield-check me-1"></i> Multi-Tier Forensic Analysis & Machine Learning
+            </div>
+            <h1 class="display-5 fw-bold mb-3 text-gradient">
+                AI-Based Government Document Verification & Tampering Detection
+            </h1>
+            <p class="lead text-secondary mb-4">
+                An advanced end-to-end computer vision and machine learning platform that evaluates government documents (Aadhaar, PAN, and Certificates) for digital alterations, font splicing, ELA compression anomalies, and format compliance.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{{ url_for('document.upload_view') }}" class="btn btn-primary btn-lg px-4 shadow-sm">
+                    <i class="bi bi-cloud-arrow-up-fill me-2"></i> Verify Document
+                </a>
+                <a href="{{ url_for('dashboard.dashboard_view') }}" class="btn btn-outline-light btn-lg px-4">
+                    <i class="bi bi-speedometer2 me-2"></i> View Dashboard
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-5 mt-4 mt-lg-0 text-center">
+            <div class="glass-card p-4 rounded-4 shadow-lg border border-secondary position-relative">
+                <div class="system-radar-preview mb-3">
+                    <i class="bi bi-shield-shaded display-1 text-primary animate-pulse"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Automated Multi-Signal Verifier</h5>
+                <p class="text-secondary small mb-3">
+                    Extracts 12-dimensional forensic vectors combining ELA, noise inconsistency, ORB copy-move, and OCR confidence.
+                </p>
+                <div class="d-flex justify-content-center gap-2">
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Aadhaar (Verhoeff)</span>
+                    <span class="badge bg-info-subtle text-info border border-info-subtle">PAN (Regex + 5th Char)</span>
+                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">QR Decode</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Multi-Tier Verification Architecture -->
+    <div class="mb-5">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold text-gradient">How the Verification Pipeline Works</h2>
+            <p class="text-secondary">8 interconnected analysis layers analyze physical, textual, and pixel-level authenticity</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Step 1 -->
+            <div class="col-md-6 col-lg-3">
+                <div class="glass-card h-100 p-4 rounded-3 border border-secondary hover-lift">
+                    <div class="step-badge mb-3">01</div>
+                    <h5 class="fw-bold"><i class="bi bi-image text-primary me-2"></i> Image Quality & Preprocessing</h5>
+                    <p class="text-secondary small mb-0">
+                        Evaluates blur, contrast, glare, and resolution. Applies bilateral filtering, CLAHE contrast boost, and deskewing.
+                    </p>
+                </div>
+            </div>
+            <!-- Step 2 -->
+            <div class="col-md-6 col-lg-3">
+                <div class="glass-card h-100 p-4 rounded-3 border border-secondary hover-lift">
+                    <div class="step-badge mb-3">02</div>
+                    <h5 class="fw-bold"><i class="bi bi-fonts text-info me-2"></i> OCR & Field Parsing</h5>
+                    <p class="text-secondary small mb-0">
+                        Extracts text, Name, DOB, Gender, and ID numbers. Validates format compliance and mathematical checksums.
+                    </p>
+                </div>
+            </div>
+            <!-- Step 3 -->
+            <div class="col-md-6 col-lg-3">
+                <div class="glass-card h-100 p-4 rounded-3 border border-secondary hover-lift">
+                    <div class="step-badge mb-3">03</div>
+                    <h5 class="fw-bold"><i class="bi bi-fingerprint text-warning me-2"></i> ELA & Noise Forensics</h5>
+                    <p class="text-secondary small mb-0">
+                        Error Level Analysis (ELA) detects compression discrepancies; local variance maps uncover erased or painted patches.
+                    </p>
+                </div>
+            </div>
+            <!-- Step 4 -->
+            <div class="col-md-6 col-lg-3">
+                <div class="glass-card h-100 p-4 rounded-3 border border-secondary hover-lift">
+                    <div class="step-badge mb-3">04</div>
+                    <h5 class="fw-bold"><i class="bi bi-cpu text-success me-2"></i> ML Classification & XAI</h5>
+                    <p class="text-secondary small mb-0">
+                        Random Forest classifier evaluates 12 engineered features and provides explainable factor breakdowns for viva demonstration.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supported Documents & Format Compliance -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="glass-card p-4 rounded-4 border border-secondary h-100">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <i class="bi bi-person-vcard text-primary fs-2"></i>
+                    <div>
+                        <h5 class="fw-bold mb-0">Aadhaar Card Verification</h5>
+                        <span class="text-secondary small">Unique Identification Authority of India (UIDAI) Layout</span>
+                    </div>
+                </div>
+                <ul class="text-secondary small mb-3 ps-3">
+                    <li>12-digit format validation: <code>XXXX XXXX XXXX</code></li>
+                    <li><strong>Verhoeff Checksum Algorithm:</strong> Mathematical dihedral validation of check digit</li>
+                    <li>Demographic extraction: Name, Date of Birth (DOB), Gender, Pincode</li>
+                    <li>Embedded Secure QR Code detection and consistency check</li>
+                </ul>
+                <div class="alert alert-secondary py-2 small mb-0 border-0 bg-dark-subtle">
+                    <i class="bi bi-info-circle me-1"></i> Data masking enforced: Identifiers stored only as <code>XXXX XXXX 1234</code>.
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="glass-card p-4 rounded-4 border border-secondary h-100">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <i class="bi bi-credit-card-2-front text-info fs-2"></i>
+                    <div>
+                        <h5 class="fw-bold mb-0">PAN Card Verification</h5>
+                        <span class="text-secondary small">Income Tax Department Permanent Account Number</span>
+                    </div>
+                </div>
+                <ul class="text-secondary small mb-3 ps-3">
+                    <li>10-character alphanumeric structure: <code>[A-Z]{5}[0-9]{4}[A-Z]{1}</code></li>
+                    <li><strong>4th Character Entity Analysis:</strong> <code>P</code> (Individual), <code>C</code> (Company), <code>F</code> (Firm)</li>
+                    <li><strong>5th Character Surname Alignment:</strong> Matches first letter of applicant's last name</li>
+                    <li>Father's Name & DOB cross-referencing against mock registry</li>
+                </ul>
+                <div class="alert alert-secondary py-2 small mb-0 border-0 bg-dark-subtle">
+                    <i class="bi bi-info-circle me-1"></i> Data masking enforced: Masked as <code>ABCDE****F</code>.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Academic Callout / Disclaimer -->
+    <div class="glass-card p-4 rounded-4 border border-warning text-center">
+        <h5 class="fw-bold text-warning mb-2"><i class="bi bi-shield-exclamation me-2"></i>Academic Verification Abstraction Notice</h5>
+        <p class="text-secondary small mb-0 mx-auto" style="max-width: 800px;">
+            This project provides document authenticity detection and synthetic demo identity matching. It does not perform illegal database scraping of UIDAI or Income Tax portals. The system is designed with an abstract provider interface so official authorized APIs can be connected in production.
+        </p>
+    </div>
+</div>
+{% endblock %}
